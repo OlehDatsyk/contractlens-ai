@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
     configure_logging()
     s = get_settings()
     app = FastAPI(
-        title="ContractLens AI API", version="1.0.0", lifespan=lifespan,
+        title="ContractLens AI API", version="1.0.2", lifespan=lifespan,
         docs_url="/api/docs" if s.docs_enabled else None, redoc_url=None,
         openapi_url="/api/openapi.json" if s.docs_enabled else None,
     )
