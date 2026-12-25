@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.2] - 2026-12-25
+
+### Fixed
+- `test_auto_deadlines_from_analysis` failed from 2 December 2026 (`KeyError: 'notice'`): it expected a notice
+  deadline that had already passed, which the app deliberately skips. It now checks each deadline against its date.
+- Version strings in the code (`pyproject.toml`, the API's OpenAPI version, `package.json`) still said 1.0.0 after the
+  1.0.1 release; they now match the changelog.
+
+### Changed
+- CI: `pip-audit` ignores only GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, `ImageMath` division crash; no fixed release yet,
+  and the project does not use `ImageMath`). Remove the flag once Pillow ships a fix.
+
 ## [1.0.1] - 2026-11-21
 
 ### Added

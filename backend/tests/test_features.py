@@ -90,10 +90,20 @@ def test_auto_deadlines_from_analysis(client, alice, db):
     c = analysed_contract(alice)
     deadlines = alice.get(alice.ws(f"/deadlines?contract_id={c['id']}")).json()
     types = {d["deadline_type"]: d for d in deadlines}
-    if date.today() <= date(2027, 3, 1):
-        assert types["expiration"]["due_date"] == "2027-03-01"
-        assert types["notice"]["due_date"] == (date(2027, 3, 1) - timedelta(days=90)).isoformat()
-        assert all(d["source"] == "auto" for d in deadlines)
+    # The sample contract expires 2027-03-01 with a 90-day notice period. Auto deadlines dated before
+    # yesterday are deliberately not created, so what to expect depends on today's date.
+    expiration = date(2027, 3, 1)
+    notice = expiration - timedelta(days=90)
+    cutoff = date.today() - timedelta(days=1)
+    assert all(d["source"] == "auto" for d in deadlines)
+    if expiration >= cutoff:
+        assert types["expiration"]["due_date"] == expiration.isoformat()
+    else:
+        assert "expiration" not in types
+    if notice >= cutoff:
+        assert types["notice"]["due_date"] == notice.isoformat()
+    else:
+        assert "notice" not in types, "past notice deadlines are skipped"
 
 
 def test_deadline_crud_and_validation(client, alice):
